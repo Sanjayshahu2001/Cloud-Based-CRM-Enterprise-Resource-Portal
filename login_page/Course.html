@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Data | Codeline.AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0f172a; --card-bg: #1e293b; --accent: #8b5cf6; --border: #334155; --danger: #ef4444; --success: #10b981; }
+        body { background: var(--bg); color: white; font-family: 'Outfit', sans-serif; padding: 40px; }
+        .container { max-width: 700px; margin: auto; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 15px;}
+        .section-title { margin-top: 40px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; color: var(--accent); }
+        .back-btn { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; }
+        .form-card { background: var(--card-bg); padding: 25px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 30px; }
+        .input-box { width: 100%; background: var(--bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; color: white; margin-bottom: 15px; outline: none; box-sizing: border-box; }
+        .btn-save { width: 100%; background: var(--accent); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .course-item { background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .actions i { margin-left: 20px; cursor: pointer; transition: 0.2s; }
+        .fa-pen-to-square { color: var(--success); }
+        .fa-trash { color: var(--danger); }
+        .actions i:hover { transform: scale(1.2); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-row">
+            <h2><i class="fa-solid fa-layer-group" style="color:var(--accent)"></i> Admin Manager</h2>
+            <a href="Adm.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> BACK TO ADMIN</a>
+        </div>
+
+        <h3 class="section-title"><i class="fa-solid fa-tags"></i> Course Manager</h3>
+        
+        <div class="form-card">
+            <h4 id="formTitle">Add New Course</h4><br>
+            <input type="text" id="cName" class="input-box" placeholder="Course Name (e.g. Java Full Stack)">
+            <input type="text" id="cLink" class="input-box" placeholder="Brochure PDF Link">
+            <button class="btn-save" id="actionBtn" onclick="handleSave()">SAVE COURSE</button>
+            <button id="cancelBtn" style="display:none; width:100%; margin-top:10px; background:transparent; border:1px solid #444; color:#888; padding:8px; border-radius:8px; cursor:pointer;" onclick="resetForm()">Cancel Edit</button>
+        </div>
+        <div id="courseList">Loading courses...</div>
+
+        <h3 class="section-title"><i class="fa-solid fa-building"></i> Branch Manager</h3>
+
+        <div class="form-card">
+            <h4 id="branchFormTitle">Add New Branch</h4><br>
+            <input type="text" id="bName" class="input-box" placeholder="Branch Name (e.g. Nagpur Head Office)">
+            <input type="text" id="bAddress" class="input-box" placeholder="Full Address (e.g. Plot 452, Sangam Talkies Rd...)">
+            <input type="text" id="bLoc" class="input-box" placeholder="Google Map Location Link">
+            
+            <button class="btn-save" id="branchActionBtn" onclick="handleSaveBranch()">SAVE BRANCH</button>
+            <button id="branchCancelBtn" style="display:none; width:100%; margin-top:10px; background:transparent; border:1px solid #444; color:#888; padding:8px; border-radius:8px; cursor:pointer;" onclick="resetBranchForm()">Cancel Edit</button>
+        </div>
+        <div id="branchList">Loading branches...</div>
+
+    </div>
+
+    <script>
+        const API = 'https://script.google.com/macros/s/AKfycby1g_2tTUl0Tf16CGYWovz25NRfK3-v-ZoYap_qTx69VIXBznBg5ZvzDS_NphsKjksS/exec';
+        
+        // --- Course Variables ---
+        let editMode = false, oldName = "";
+
+        // --- Branch Variables ---
+        
+        let branchEditMode = false, oldBranchName = "";
+
+        window.onload = function() {
+            loadCourses();
+            loadBranches();
+        };
+
+        // ======================= COURSE FUNCTIONS =======================
+        function loadCourses() {
+            fetch(API + "?action=getCourses").then(r => r.json()).then(data => {
+                document.getElementById('courseList').innerHTML = data.map(c => `
+                    <div class="course-item">
+                        <div><b>${c.name}</b><br><small style="color:#64748b; font-size:11px;">${c.link || 'No link'}</small></div>
+                        <div class="actions">
+                            <i class="fa-solid fa-pen-to-square" onclick="startEdit('${c.name}', '${c.link}')"></i>
+                            <i class="fa-solid fa-trash" onclick="handleDelete('${c.name}')"></i>
+                        </div>
+                    </div>
+                `).join('');
+            });
+        }
+
+        function startEdit(name, link) {
+            editMode = true; oldName = name;
+            document.getElementById('cName').value = name;
+            document.getElementById('cLink').value = (link === "undefined" || link === "null") ? "" : link;
+            document.getElementById('formTitle').innerText = "Edit Course";
+            document.getElementById('actionBtn').innerText = "UPDATE COURSE";
+            document.getElementById('cancelBtn').style.display = "block";
+        }
+
+        function resetForm() {
+            editMode = false; oldName = "";
+            document.getElementById('cName').value = "";
+            document.getElementById('cLink').value = "";
+            document.getElementById('formTitle').innerText = "Add New Course";
+            document.getElementById('actionBtn').innerText = "SAVE COURSE";
+            document.getElementById('cancelBtn').style.display = "none";
+        }
+
+        function handleSave() {
+            const name = document.getElementById('cName').value;
+            const link = document.getElementById('cLink').value;
+            if(!name) return alert("Please enter course name");
+
+            document.getElementById('actionBtn').innerText = "Processing...";
+            const params = new URLSearchParams();
+            params.append('action', 'manageCourse');
+            params.append('courseAction', editMode ? 'UPDATE' : 'ADD');
+            params.append('courseName', name);
+            params.append('oldName', oldName);
+            params.append('brochureLink', link);
+
+            fetch(API, { method: 'POST', mode: 'no-cors', body: params }).then(() => {
+                setTimeout(() => { resetForm(); loadCourses(); }, 1500);
+            });
+        }
+
+        function handleDelete(name) {
+            if(!confirm("Delete this course?")) return;
+            const params = new URLSearchParams();
+            params.append('action', 'manageCourse');
+            params.append('courseAction', 'DELETE');
+            params.append('courseName', name);
+            fetch(API, { method: 'POST', mode: 'no-cors', body: params }).then(() => {
+                setTimeout(loadCourses, 1500);
+            });
+        }
+
+        // ======================= BRANCH FUNCTIONS (UPDATED) =======================
+        function loadBranches() {
+            fetch(API + "?action=getBranches").then(r => r.json()).then(data => {
+                document.getElementById('branchList').innerHTML = data.map(b => `
+                    <div class="course-item">
+                        <div style="max-width: 80%;">
+                            <b>${b.name}</b><br>
+                            <small style="color:#cbd5e1; font-size:12px; display:block; margin-top:2px;">${b.address || 'No Address'}</small>
+                            <small style="color:#64748b; font-size:11px;">Map: ${b.location || 'No Link'}</small>
+                        </div>
+                        <div class="actions">
+                            <i class="fa-solid fa-pen-to-square" onclick="startBranchEdit('${b.name}', '${b.address}', '${b.location}')"></i>
+                            <i class="fa-solid fa-trash" onclick="handleDeleteBranch('${b.name}')"></i>
+                        </div>
+                    </div>
+                `).join('');
+            }).catch(e => {
+                document.getElementById('branchList').innerHTML = "<small style='color:red'>Backend not updated yet or no data.</small>";
+            });
+        }
+
+        function startBranchEdit(name, address, loc) {
+            branchEditMode = true; oldBranchName = name;
+            document.getElementById('bName').value = name;
+            // UPDATED: Fill Address
+            document.getElementById('bAddress').value = (address === "undefined" || address === "null") ? "" : address;
+            document.getElementById('bLoc').value = (loc === "undefined" || loc === "null") ? "" : loc;
+            
+            document.getElementById('branchFormTitle').innerText = "Edit Branch";
+            document.getElementById('branchActionBtn').innerText = "UPDATE BRANCH";
+            document.getElementById('branchCancelBtn').style.display = "block";
+        }
+
+        function resetBranchForm() {
+            branchEditMode = false; oldBranchName = "";
+            document.getElementById('bName').value = "";
+            document.getElementById('bAddress').value = ""; // Clear Address
+            document.getElementById('bLoc').value = "";
+            
+            document.getElementById('branchFormTitle').innerText = "Add New Branch";
+            document.getElementById('branchActionBtn').innerText = "SAVE BRANCH";
+            document.getElementById('branchCancelBtn').style.display = "none";
+        }
+
+        function handleSaveBranch() {
+            const name = document.getElementById('bName').value;
+            const address = document.getElementById('bAddress').value; // Get Address
+            const loc = document.getElementById('bLoc').value;
+            
+            if(!name) return alert("Please enter branch name");
+
+            document.getElementById('branchActionBtn').innerText = "Processing...";
+            const params = new URLSearchParams();
+            params.append('action', 'manageBranch');
+            params.append('branchAction', branchEditMode ? 'UPDATE' : 'ADD');
+            params.append('branchName', name);
+            params.append('oldBranchName', oldBranchName);
+            params.append('branchAddress', address); // Send Address
+            params.append('branchLocation', loc);
+
+            fetch(API, { method: 'POST', mode: 'no-cors', body: params }).then(() => {
+                setTimeout(() => { resetBranchForm(); loadBranches(); }, 1500);
+            });
+        }
+
+        function handleDeleteBranch(name) {
+            if(!confirm("Delete this branch?")) return;
+            const params = new URLSearchParams();
+            params.append('action', 'manageBranch');
+            params.append('branchAction', 'DELETE');
+            params.append('branchName', name);
+            fetch(API, { method: 'POST', mode: 'no-cors', body: params }).then(() => {
+                setTimeout(loadBranches, 1500);
+            });
+        }
+    </script>
+</body>
+</html>

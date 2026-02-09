@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeLine AI - Welcome</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: #800080; /* Default Purple */
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+            perspective: 1000px;
+            transition: background-color 0.8s ease;
+            padding: 20px;
+            overflow: hidden; /* Scroll rokne ke liye */
+        }
+
+        /* ================= SPLASH SCREEN (Intro Animation) ================= */
+        #splash-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: #800080; /* Match Body Color */
+            z-index: 9999; /* Sabse upar rahega */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+
+        /* Logo Animation inside Splash */
+        .splash-content {
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s ease-out forwards; /* 1 sec animation */
+        }
+
+        .splash-text {
+            color: #d8b4fe; /* Light Purple text */
+            margin-top: 10px;
+            font-size: 14px;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        /* Animation Keyframes */
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Jab Splash Screen Hide hoga */
+        .hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        /* =================================================================== */
+
+        /* --- FLIP CONTAINER --- */
+        .scene {
+            width: 100%;
+            max-width: 400px;
+            height: 500px;
+            position: relative;
+            opacity: 0; /* Shuru mein chipa rahega, splash ke baad dikhega */
+            animation: fadeInScene 1s ease-out 2.5s forwards; /* 2.5s baad aayega */
+        }
+
+        @keyframes fadeInScene {
+            to { opacity: 1; }
+        }
+
+        .card {
+            width: 100%; height: 100%; position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card.is-flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute; width: 100%; height: 100%;
+            -webkit-backface-visibility: hidden; backface-visibility: hidden;
+            border-radius: 20px; padding: 40px 30px;
+            background: white; box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .card-face.back { transform: rotateY(180deg); }
+
+        /* --- LOGO STYLING --- */
+        .brand-logo {
+            font-family: 'Montserrat', sans-serif; 
+            font-weight: 900; 
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+            display: flex; align-items: baseline; justify-content: center;
+        }
+
+        /* Splash Screen wala Logo thoda bada */
+        .brand-logo.large { font-size: 48px; margin-bottom: 10px; }
+        .brand-logo.large .text-main { color: white; } /* Purple bg pe White text */
+        .brand-logo.large .dot { color: #d8b4fe; } 
+        .brand-logo.large .text-ai { 
+            background: linear-gradient(135deg, #d8b4fe 0%, #ffffff 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* Card wala Logo normal */
+        .brand-logo.normal { font-size: 36px; }
+        .text-main { color: #1e293b; }
+        .dot { color: #8b5cf6; margin: 0 2px; }
+        .text-ai {
+            background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        
+        .brand-subtitle { font-size: 12px; color: #94a3b8; margin-bottom: 25px; font-weight: 500; }
+
+        /* --- SWITCH BUTTON --- */
+        .switch-btn {
+            background-color: #f1f5f9; color: #64748b; padding: 8px 16px; border-radius: 20px;
+            font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 20px;
+            display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s; border: 1px solid #e2e8f0;
+        }
+        .switch-btn:hover { background-color: #e2e8f0; transform: translateY(-1px); }
+
+        /* --- INPUTS --- */
+        .input-group { width: 100%; margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 6px; font-size: 13px; color: #475569; font-weight: 600; }
+        .input-group input { width: 100%; padding: 14px; border: 1px solid #cbd5e1; border-radius: 10px; outline: none; transition: 0.3s; background: #f8fafc; font-size: 15px; }
+
+        .front .input-group input:focus { border-color: #800080; background: #fff; box-shadow: 0 0 0 3px rgba(128,0,128,0.1); }
+        .back .input-group input:focus { border-color: #0f172a; background: #fff; box-shadow: 0 0 0 3px rgba(15,23,42,0.1); }
+
+        /* --- BUTTONS --- */
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; color: white; font-weight: 600; cursor: pointer; margin-top: 10px; font-size: 16px; transition: opacity 0.3s; }
+        .btn:hover { opacity: 0.9; }
+        .btn-emp { background: linear-gradient(135deg, #800080 0%, #a21caf 100%); }
+        .btn-adm { background: linear-gradient(135deg, #0f172a 0%, #334155 100%); }
+
+        #msg-emp, #msg-adm { margin-top: 15px; font-size: 13px; min-height: 20px; font-weight: 600; }
+
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="brand-logo large">
+                <span class="text-main">CODELINE</span>
+                <span class="dot">.</span>
+                <span class="text-ai">AI</span>
+            </div>
+            <p class="splash-text">Secure Access Portal</p>
+        </div>
+    </div>
+    <div class="scene">
+        <div class="card" id="loginCard">
+            
+            <div class="card-face front">
+                <div class="brand-logo normal">
+                    <span class="text-main">CODELINE</span><span class="dot">.</span><span class="text-ai">AI</span>
+                </div>
+                <div class="brand-subtitle">Employee Login</div>
+
+                <div class="switch-btn" onclick="flipCard('admin')">
+                    Login as Employee <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                </div>
+
+                <div class="input-group">
+                    <label>Employee ID</label>
+                    <input type="text" id="empId" placeholder="Enter ID">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="empPass" placeholder="Enter Password">
+                </div>
+
+                <button class="btn btn-emp" onclick="checkEmployee()">Sign In</button>
+                <div id="msg-emp"></div>
+            </div>
+
+            <div class="card-face back">
+                <div class="brand-logo normal">
+                    <span class="text-main">CODELINE</span><span class="dot">.</span><span class="text-ai">AI</span>
+                </div>
+                <div class="brand-subtitle">Administrator Access</div>
+
+                <div class="switch-btn" onclick="flipCard('employee')">
+                    Login as Admin <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                </div>
+
+                <div class="input-group">
+                    <label>Admin Username</label>
+                    <input type="text" id="admId" placeholder="Enter Admin ID">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="admPass" placeholder="Enter Password">
+                </div>
+
+                <button class="btn btn-adm" onclick="checkAdmin()">Sign In</button>
+                <div id="msg-adm"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // SPLASH SCREEN LOGIC
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                var splash = document.getElementById('splash-screen');
+                splash.classList.add('hidden'); // Fade out splash
+            }, 2500); // 2.5 seconds wait
+        });
+
+        function flipCard(target) {
+            var card = document.getElementById("loginCard");
+            var body = document.body;
+            if (target === 'admin') {
+                card.classList.add("is-flipped");
+                body.style.backgroundColor = "#0f172a";
+            } else {
+                card.classList.remove("is-flipped");
+                body.style.backgroundColor = "#800080";
+            }
+        }
+
+        function checkEmployee() {
+            var id = document.getElementById("empId").value.trim();
+            var pass = document.getElementById("empPass").value.trim();
+            var msg = document.getElementById("msg-emp");
+            if (id === "EMP5555" && pass === "Yuga@123") {
+                // SECURITY: Token Save kar rhe hain
+                sessionStorage.setItem("emp_access_token", "true");
+                
+                msg.style.color = "#16a34a"; 
+                msg.innerText = "✓ Access Granted!";
+                setTimeout(() => { window.location.href = "Emp.html"; }, 1000);
+            } else {
+                msg.style.color = "#dc2626"; msg.innerText = "⚠ Invalid Credentials";
+            }
+        }
+
+        function checkAdmin() {
+            var id = document.getElementById("admId").value.trim();
+            var pass = document.getElementById("admPass").value.trim();
+            var msg = document.getElementById("msg-adm");
+            if (id === "Chandrakant" && pass === "Yuga@123") {
+                // SECURITY: Token Save kar rhe hain
+                sessionStorage.setItem("admin_access_token", "true");
+
+                msg.style.color = "#16a34a"; 
+                msg.innerText = "✓ Admin Verified!";
+                setTimeout(() => { window.location.href = "Adm.html"; }, 1000);
+            } else {
+                msg.style.color = "#dc2626"; msg.innerText = "⚠ Invalid Credentials";
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pro Dialer System</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- FONTS --- */
+        @font-face {
+            font-family: 'AlteredCarbon';
+            src: url('../ALTERED_CARBON.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* --- BACKGROUND --- */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            background: #800080;
+            padding: 20px;
+        }
+
+        /* --- CONTAINER --- */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.96);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin-top: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #23a6d5, #e73c7e);
+            z-index: 5;
+        }
+
+        /* --- LOGOUT BUTTON (ADDED) --- */
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
+            transition: 0.3s;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-transform: uppercase;
+        }
+
+        .logout-btn:hover {
+            background: #ff6b81;
+            transform: translateY(-2px);
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h2 {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #800080;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            font-family: 'AlteredCarbon', 'Outfit', sans-serif;
+            margin-top: 10px; /* Slight adjustment for button space */
+        }
+
+        .subtitle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+            width: 100%;
+            text-transform: uppercase;
+        }
+
+        .subtitle::before,
+        .subtitle::after {
+            content: '';
+            height: 1px;
+            background: #e0e0e0;
+            flex: 1;
+            margin: 0 10px;
+        }
+
+        /* --- SEARCH --- */
+        .form-group {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 20px auto;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 0;
+            font-size: 17px;
+            color: #333;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #e0e0e0;
+            outline: none;
+            text-align: center;
+            border-radius: 0;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-bottom: 2px solid #23a6d5;
+        }
+
+        /* --- LOADER STYLES (NEW) --- */
+        #loading {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #23a6d5;
+            border-bottom: 5px solid #e73c7e;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        .loading-text {
+            color: #800080;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-family: 'AlteredCarbon', 'Outfit', sans-serif;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* --- TABLE AREA (LAPTOP DEFAULT) --- */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            /* Scroll only if needed on small laptops */
+            margin-top: 10px;
+            border-radius: 12px;
+            background: white;
+            border: 1px solid #f0f0f0;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        /* Default Table (Laptop) - Full Width */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            /* No min-width here so it fits perfectly on laptop */
+        }
+
+        thead {
+            background: white;
+        }
+
+        /* Headers (Bold & Big) */
+        th {
+            padding: 18px 12px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+            color: #333;
+            background: #f8f9fa;
+            border-bottom: 3px solid #23a6d5;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #eee;
+            color: #444;
+            font-size: 14px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background-color: #f0fdf4;
+        }
+
+        /* --- COMPONENTS --- */
+        .badge {
+            background: #fff3cd;
+            color: #856404;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* Call Button */
+        button.call-btn {
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(90deg, #23a6d5, #23d5ab);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 10px rgba(35, 213, 171, 0.3);
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        button.call-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* --- WHATSAPP BUTTON --- */
+        a.wa-btn {
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(90deg, #25D366, #128C7E);
+            border: none;
+            border-radius: 50px;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+
+        a.wa-btn:hover {
+            background: #128C7E;
+            transform: translateY(-2px);
+        }
+
+        a.wa-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px 25px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content select,
+        .modal-content textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            outline: none;
+            font-size: 15px;
+            transition: 0.3s;
+            background: #fff;
+        }
+
+        .modal-content select:focus,
+        .modal-content textarea:focus {
+            border-color: #23a6d5;
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .btn-save,
+        .btn-cancel {
+            flex: 1;
+            padding: 14px;
+            border-radius: 50px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-save {
+            background: linear-gradient(90deg, #23a6d5, #23d5ab);
+            color: white;
+            box-shadow: 0 5px 15px rgba(35, 213, 171, 0.3);
+        }
+
+        .btn-cancel {
+            background: white;
+            color: #e73c7e;
+            border: 2px solid #fce7f3;
+        }
+
+        /* --- MOBILE OPTIMIZATION (Special Treatment) --- */
+        @media (max-width: 600px) {
+            body {
+                padding: 0;
+            }
+
+            .container {
+                width: 100%;
+                border-radius: 0;
+                padding: 20px 10px;
+                min-height: 100vh;
+                margin-top: 0;
+                border: none;
+            }
+            
+            /* Mobile adjustment for Logout Button */
+            .logout-btn {
+                top: 15px;
+                right: 15px;
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+
+            h2 {
+                font-size: 22px;
+                margin-top: 25px; /* Push title down so logout button doesn't overlap */
+            }
+
+            .subtitle {
+                margin-bottom: 20px;
+                font-size: 12px;
+            }
+
+            input {
+                font-size: 16px;
+                padding: 12px 0;
+            }
+
+            .table-wrapper {
+                margin-top: 15px;
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+            }
+
+            /* FORCE SCROLL ON MOBILE ONLY */
+            table {
+                min-width: 900px;
+            }
+
+            /* Reset Padding for Mobile */
+            th,
+            td {
+                padding: 12px 10px;
+                font-size: 13px;
+            }
+
+            /* STICKY NAME COLUMN ON MOBILE */
+            /* This keeps Name visible while you scroll right */
+            th:first-child,
+            td:first-child {
+                position: sticky;
+                left: 0;
+                background: white;
+                z-index: 15;
+                border-right: 2px solid #f0f0f0;
+                box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+            }
+
+            th:first-child {
+                background: #f8f9fa;
+                z-index: 20;
+            }
+
+            /* Header on top of rows */
+            tr:hover td:first-child {
+                background: #f0fdf4;
+            }
+
+            /* Adjust Button Sizes */
+            button.call-btn,
+            a.wa-btn {
+                padding: 8px 12px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <button class="logout-btn" onclick="logoutSystem()">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+        <h2> DIALER IN CODELINE.AI </h2>
+        <div class="subtitle" id="statsBar">Connecting...</div>
+
+        <div class="form-group">
+            <input type="text" id="searchInput" placeholder="SEARCH NAME, CITY OR PHONE" onkeyup="filterTable()">
+        </div>
+
+        <div id="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">Fetching Data...</div>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="studentTable" style="display:none;">
+                <thead>
+                    <tr>
+                        <th>Name / Course</th>
+
+                        <th>Action / WhatsApp</th>
+
+                        <th>Remark</th>
+
+                        <th>Calls</th>
+
+                        <th>Phone</th>
+
+                        <th>Date / Time</th>
+
+                        <th>City</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="remarkModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="color:#800080; font-family:'AlteredCarbon',sans-serif; margin-bottom: 5px;">UPDATE STATUS</h3>
+            <p id="modalStudentName" style="color:#888; font-size:13px; font-weight:600; text-transform:uppercase;"></p>
+
+            <select id="modalStatusSelect" onchange="toggleEmployeeField()">
+                <option value="General">General Call / Remark</option>
+                <option value="Admission Done">✅ ADMISSION DONE (Confirm)</option>
+            </select>
+
+            <select id="modalEmployeeSelect" style="display:none; border-color:#25D366;">
+                <option value="">-- Select Employee --</option>
+                <option value="Admin">Admin</option>
+                <option value="Himashu">Himanshu Sir</option>
+                <option value="Om">Om Sir</option>
+                <option value="Gaurav">Gaurav Sir</option>
+                <option value="Gouri">Gouri Ma'am</option>
+                <option value="Nikhil">Nikhil Sir</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <textarea id="modalRemarkInput" rows="3" placeholder="Enter remark..."></textarea>
+
+            <div class="modal-btns">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-save" id="saveBtn" onclick="saveRemark()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SECURITY CHECK (Added) ---
+        // Agar token "true" nahi hai, to index.html par bhej do
+        if (sessionStorage.getItem("emp_access_token") !== "true") {
+            window.location.href = "index.html";
+        }
+
+        const scriptURL = 'https://script.google.com/macros/s/AKfycby1g_2tTUl0Tf16CGYWovz25NRfK3-v-ZoYap_qTx69VIXBznBg5ZvzDS_NphsKjksS/exec';
+
+        let allData = [];
+        let currentSelectedPhone = null;
+        let isCallMode = false;
+
+        // --- UPDATED LOGOUT FUNCTION ---
+        // Ab ye session token bhi delete karega
+        function logoutSystem() {
+            sessionStorage.removeItem("emp_access_token");
+            window.location.href = 'index.html';
+        }
+
+        window.onload = function () {
+            // MAGIC FIX: Adding timestamp to URL force loads FRESH data from sheet (ignores cache)
+            fetch(scriptURL + '?v=' + new Date().getTime())
+                .then(res => res.json())
+                .then(result => {
+                    if (result.status === 'success') {
+                        // Strict Filtering: Remove rows where 'admission done' appears in remark
+                        allData = result.data.filter(row => {
+                            let remark = String(row[13] || "").toLowerCase();
+                            return !remark.includes("admission done");
+                        });
+
+                        updateStats();
+                        renderTable(allData);
+                        document.getElementById('loading').style.display = 'none';
+                        document.getElementById('studentTable').style.display = 'table';
+                    } else {
+                        document.getElementById('loading').innerHTML = `<span style="background:white; color:red; padding:5px; border-radius:5px;">Error: ${result.message}</span>`;
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('loading').innerHTML = `<span style="background:white; color:red; padding:5px; border-radius:5px;">Network Error!</span>`;
+                });
+        };
+
+        function updateStats() {
+            document.getElementById('statsBar').innerText = `TOTAL PENDING: ${allData.length}`;
+        }
+
+        function renderTable(data) {
+            const tbody = document.querySelector('#studentTable tbody');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:#888;">No Data Found</td></tr>';
+                return;
+            }
+
+            // Reverse: Newest first
+            data.slice().reverse().forEach((row) => {
+
+                // Date Logic
+                let dateRaw = row[0];
+                let dateDisplay = '-';
+                if (dateRaw) {
+                    let d = new Date(dateRaw);
+                    if (!isNaN(d.getTime())) {
+                        let datePart = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                        let timePart = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true });
+                        dateDisplay = `<div style="font-weight:700; color:#333;">${datePart}</div>
+                                                                     <div style="font-size:11px; color:#23a6d5; margin-top:3px; font-weight:600;">${timePart}</div>`;
+                    } else { dateDisplay = dateRaw; }
+                }
+
+                let name = row[1] || 'Unknown';
+                let primaryPhone = row[2];
+                let whatsapp = row[3];
+                let phoneToCall = primaryPhone ? primaryPhone : whatsapp;
+
+                let city = row[5] || '-';
+                let course = row[10] || '-';
+                let remark = row[13] || '-';
+                let count = row[14] === "" ? 0 : row[14];
+
+                let phoneDisplay = phoneToCall;
+                let actionButtons = '';
+
+                if (!phoneToCall) {
+                    phoneDisplay = '<span style="color:#e53e3e; font-weight:bold; font-size:11px;">NO NUMBER</span>';
+                    actionButtons = '<button class="call-btn" disabled style="background:#e2e8f0; color:#a0aec0; box-shadow:none;">N/A</button>';
+                } else {
+                    let suffix = (!primaryPhone && whatsapp) ? ' <span style="color:#25D366; font-weight:bold; font-size:11px;">(WA)</span>' : '';
+                    phoneDisplay = `<span style="font-family:monospace; font-weight:600; font-size:13px;">${phoneToCall}</span>${suffix}`;
+
+                    let cleanNumber = phoneToCall.toString().replace(/\D/g, '');
+                    if (cleanNumber.length === 10) cleanNumber = '91' + cleanNumber;
+                    let waLink = `https://wa.me/${cleanNumber}`;
+
+                    actionButtons = `
+                        <div class="action-group">
+                            <button class="call-btn" onclick="startCall('${phoneToCall}', '${name}')">
+                                <i class="fa-solid fa-phone"></i> CALL
+                            </button>
+                            <a href="${waLink}" target="_blank" class="wa-btn">
+                                <i class="fa-brands fa-whatsapp"></i> CHAT
+                            </a>
+                        </div>
+                    `;
+                }
+
+                // Name & Course Combined (Course Color = #23a6d5)
+                let nameCourseDisplay = `
+                    <div style="font-weight:700; color:#2d3748; font-size:15px;">${name}</div>
+                    <div style="font-size:11px; color:#23a6d5; margin-top:3px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">${course}</div>
+                `;
+
+                let tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${nameCourseDisplay}</td>
+                    
+                    <td>${actionButtons}</td>
+
+                  <td style="max-width: 220px;">
+    <div onclick="openManualEdit('${phoneToCall}', '${name}')" 
+         style="background: #f7fafc; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s ease;">
+        
+        <span id="remark-${phoneToCall}" 
+              style="font-size: 13px; color: #4a5568; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 85%;">
+              ${remark === '-' ? '<span style="color:#cbd5e0;">Add Remark...</span>' : remark}
+        </span>
+        
+        <i class="fa-solid fa-pen" style="font-size: 10px; color: #cbd5e0;"></i>
+    </div>
+</td>
+
+                    <td align="center"><span class="badge" id="count-${phoneToCall}">${count}</span></td>
+
+                    <td>${phoneDisplay}</td>
+
+                    <td style="min-width:100px;">${dateDisplay}</td>
+
+                    <td style="color:#4a5568;">${city}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function resetModal() {
+            document.getElementById('modalStatusSelect').value = "General";
+            document.getElementById('modalEmployeeSelect').value = "";
+            document.getElementById('modalEmployeeSelect').style.display = "none";
+            document.getElementById('modalRemarkInput').value = "";
+        }
+
+        function toggleEmployeeField() {
+            let status = document.getElementById('modalStatusSelect').value;
+            let empSelect = document.getElementById('modalEmployeeSelect');
+            if (status === 'Admission Done') {
+                empSelect.style.display = 'block';
+            } else {
+                empSelect.style.display = 'none';
+            }
+        }
+
+        function openManualEdit(phone, name) {
+            isCallMode = false;
+            currentSelectedPhone = phone;
+            resetModal();
+            document.getElementById('modalStudentName').innerText = "EDIT REMARK: " + name;
+
+            // Get current remark
+            let currentText = document.getElementById('remark-' + phone).innerText;
+            if (currentText === '-') currentText = '';
+            document.getElementById('modalRemarkInput').value = currentText;
+
+            document.getElementById('remarkModal').style.display = 'flex';
+        }
+
+        function startCall(phone, name) {
+            isCallMode = true;
+            currentSelectedPhone = phone;
+            resetModal();
+            document.getElementById('modalStudentName').innerText = "CALLING: " + name;
+            document.getElementById('remarkModal').style.display = 'flex';
+            window.location.href = "tel:" + phone;
+        }
+
+        function saveRemark() {
+            const remarkInput = document.getElementById('modalRemarkInput');
+            const saveBtn = document.getElementById('saveBtn');
+            const statusSelect = document.getElementById('modalStatusSelect');
+            const empSelect = document.getElementById('modalEmployeeSelect');
+
+            const phone = currentSelectedPhone;
+            let enteredRemark = remarkInput.value;
+            let finalRemark = enteredRemark;
+
+            // --- ADMISSION LOGIC ---
+            let isAdmission = (statusSelect.value === 'Admission Done');
+
+            if (isAdmission) {
+                if (empSelect.value === "") {
+                    alert("⚠️ Please Select Employee Name for Admission!");
+                    return;
+                }
+                let now = new Date();
+                let timeString = now.toLocaleDateString('en-GB') + " " + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true });
+                finalRemark = `✅ ADMISSION DONE | By: ${empSelect.value} | Time: ${timeString} | Note: ${enteredRemark}`;
+            } else {
+                if (!finalRemark) finalRemark = "Call Done";
+            }
+
+            saveBtn.innerText = "SAVING...";
+            saveBtn.disabled = true;
+
+            fetch(scriptURL, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'update', phone: phone, remark: finalRemark })
+            })
+                .then(res => res.json())
+                .then(response => {
+                    if (response.result === 'success') {
+
+                        if (isAdmission) {
+                            // FIX: Remove from list permanently using filter
+                            allData = allData.filter(row => {
+                                let rowPhone = String(row[2] || "").trim();
+                                let rowWa = String(row[3] || "").trim();
+                                let targetPhone = String(phone).trim();
+                                return rowPhone !== targetPhone && rowWa !== targetPhone;
+                            });
+
+                            // Refresh Table
+                            filterTable();
+                            updateStats();
+
+                        } else {
+                            // --- UPDATE LOGIC (General Remark) ---
+                            let rowFound = false;
+                            for (let i = allData.length - 1; i >= 0; i--) {
+                                let rowPhone = String(allData[i][2] || "").trim();
+                                let rowWa = String(allData[i][3] || "").trim();
+                                let targetPhone = String(phone).trim();
+
+                                if (rowPhone === targetPhone || rowWa === targetPhone) {
+                                    allData[i][13] = finalRemark;
+                                    if (isCallMode) {
+                                        let currentCount = parseInt(allData[i][14] || 0);
+                                        allData[i][14] = currentCount + 1;
+                                    }
+                                    rowFound = true;
+                                    break;
+                                }
+                            }
+
+                            // Update UI
+                            let remarkSpan = document.getElementById(`remark-${phone}`);
+                            let countBadge = document.getElementById(`count-${phone}`);
+
+                            if (remarkSpan) {
+                                remarkSpan.innerText = finalRemark;
+                                remarkSpan.style.color = "#25D366";
+                                remarkSpan.style.fontWeight = "bold";
+                                setTimeout(() => {
+                                    remarkSpan.style.color = "#718096";
+                                    remarkSpan.style.fontWeight = "normal";
+                                }, 2000);
+                            }
+
+                            if (countBadge && isCallMode) {
+                                let currentCount = parseInt(countBadge.innerText) || 0;
+                                countBadge.innerText = currentCount + 1;
+                            }
+                        }
+
+                        closeModal();
+                    } else {
+                        alert("Error: " + response.message);
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("Network Error! Data might not be saved.");
+                })
+                .finally(() => {
+                    saveBtn.innerText = "SAVE";
+                    saveBtn.disabled = false;
+                });
+        }
+
+        function closeModal() {
+            document.getElementById('remarkModal').style.display = 'none';
+        }
+
+        function filterTable() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const filteredData = allData.filter(row => {
+                const name = String(row[1] || "").toLowerCase();
+                const phone = String(row[2] || "").toLowerCase();
+                const wa = String(row[3] || "").toLowerCase();
+                const city = String(row[5] || "").toLowerCase();
+                return name.includes(input) || phone.includes(input) || wa.includes(input) || city.includes(input);
+            });
+            renderTable(filteredData);
+        }
+    </script>
+</body>
+
+</html>
